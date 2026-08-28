@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOLTCORE — Teclados Gamers Premium</title>
+<meta name="description" content="VoltCore. Precisão em cada tecla. Teclados gamers premium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#08080b;
+  --bg-alt:#0c0c11;
+  --surface:#121218;
+  --surface-2:#17171f;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.16);
+  --white:#f4f4f7;
+  --dim:#8d8d99;
+  --dimmer:#5c5c66;
+  --orange:#ff5c1f;
+  --orange-2:#ff8a3d;
+  --purple:#9b3bff;
+  --blue:#12d6ff;
+  --red:#ff3059;
+  --grad-hero: linear-gradient(120deg, var(--orange), var(--purple) 55%, var(--blue));
+  --font-display:'Orbitron', sans-serif;
+  --font-body:'Rajdhani', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+section[id]{scroll-margin-top:96px;}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:var(--font-body);
+  font-size:17px;
+  line-height:1.5;
+  overflow-x:hidden;
+  font-weight:500;
+}
+::selection{background:var(--orange);color:#000;}
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--surface-2);border-radius:4px;}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:800;letter-spacing:.01em;text-transform:uppercase;}
+a{color:inherit;text-decoration:none;}
+button{font-family:var(--font-body);cursor:pointer;border:none;background:none;color:inherit;}
+.mono{font-family:var(--font-mono);}
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px;}
+img,svg{display:block;max-width:100%;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--orange);
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:18px;
+}
+.eyebrow::before{content:'';width:26px;height:1.5px;background:var(--orange);display:block;}
+.section-title{font-size:clamp(32px,5vw,58px);line-height:1.02;margin-bottom:18px;}
+.section-sub{color:var(--dim);font-size:18px;max-width:640px;font-weight:500;margin-bottom:52px;}
+.section{padding:130px 0;position:relative;}
+.section.tight{padding:90px 0;}
+.grid-bg{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 30%, #000 40%, transparent 100%);
+  pointer-events:none;
+}
+.glow-orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none;z-index:0;}
+
+/* ============ LOADER ============ */
+#loader{
+  position:fixed;inset:0;background:#08080b;z-index:9999;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;
+  transition:opacity .7s ease, visibility .7s ease;
+}
+#loader.hide{opacity:0;visibility:hidden;}
+.loader-logo{font-family:var(--font-display);font-weight:900;font-size:30px;letter-spacing:.12em;
+  background:var(--grad-hero);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.loader-bar{width:220px;height:2px;background:var(--line);position:relative;overflow:hidden;border-radius:2px;}
+.loader-bar::after{content:'';position:absolute;left:-40%;top:0;bottom:0;width:40%;background:var(--grad-hero);
+  animation:loadbar 1.1s ease-in-out infinite;}
+@keyframes loadbar{0%{left:-40%;}100%{left:100%;}}
+.loader-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.3em;color:var(--dimmer);text-transform:uppercase;}
+
+/* ============ NAV ============ */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  padding:20px 0;
+  transition:background .35s ease, padding .35s ease, border-color .35s ease;
+  border-bottom:1px solid transparent;
+}
+#navbar.scrolled{
+  background:rgba(8,8,11,.82);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.logo{font-family:var(--font-display);font-weight:900;font-size:20px;letter-spacing:.08em;display:flex;align-items:center;gap:9px;}
+.logo-mark{width:11px;height:11px;background:var(--grad-hero);border-radius:2px;transform:rotate(45deg);
+  box-shadow:0 0 16px var(--orange);}
+.nav-links{display:flex;gap:34px;list-style:none;}
+.nav-links a{
+  font-family:var(--font-mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+  position:relative;padding:6px 0;transition:color .25s ease;
+}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;height:1.5px;width:0;background:var(--orange);transition:width .3s ease;}
+.nav-links a:hover{color:var(--white);}
+.nav-links a:hover::after{width:100%;}
+.nav-right{display:flex;align-items:center;gap:18px;}
+.cart-btn{
+  position:relative;width:42px;height:42px;border:1px solid var(--line-strong);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;transition:border-color .25s ease, background .25s ease;
+}
+.cart-btn:hover{border-color:var(--orange);background:rgba(255,92,31,.08);}
+.cart-count{
+  position:absolute;top:-7px;right:-7px;background:var(--orange);color:#000;font-family:var(--font-mono);
+  font-size:10.5px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+}
+.hamburger{display:none;width:42px;height:42px;border:1px solid var(--line-strong);border-radius:10px;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+.hamburger span{width:18px;height:1.5px;background:var(--white);transition:.3s;}
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+
+.mobile-menu{
+  position:fixed;top:0;right:-100%;width:82%;max-width:360px;height:100vh;background:var(--bg-alt);
+  border-left:1px solid var(--line);z-index:600;transition:right .4s cubic-bezier(.7,0,.2,1);
+  padding:100px 32px 32px;display:flex;flex-direction:column;gap:6px;
+}
+.mobile-menu.open{right:0;}
+.mobile-menu a{font-family:var(--font-display);font-size:20px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--white);}
+.menu-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:590;opacity:0;visibility:hidden;transition:.35s;}
+.menu-backdrop.open{opacity:1;visibility:visible;}
+
+/* ============ BUTTONS ============ */
+.btn{
+  font-family:var(--font-mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  padding:16px 30px;border-radius:9px;display:inline-flex;align-items:center;gap:10px;
+  transition:transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--grad-hero);color:#08080b;font-weight:700;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(255,92,31,.55);}
+.btn-outline{border:1px solid var(--line-strong);color:var(--white);}
+.btn-outline:hover{border-color:var(--orange);background:rgba(255,92,31,.08);transform:translateY(-2px);}
+.btn-block{width:100%;justify-content:center;}
+.btn-sm{padding:11px 18px;font-size:11px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none !important;}
+
+/* ============ HERO ============ */
+#hero{
+  min-height:100vh;display:flex;align-items:center;position:relative;padding-top:120px;overflow:hidden;
+}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;position:relative;z-index:2;}
+.hero-title{font-size:clamp(52px,8.6vw,118px);line-height:.92;letter-spacing:-.01em;}
+.hero-title .line2{background:var(--grad-hero);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-tagline{font-family:var(--font-mono);font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:var(--orange-2);margin:22px 0 20px;}
+.hero-desc{font-size:19px;color:var(--dim);max-width:460px;margin-bottom:38px;font-weight:500;}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:38px;margin-top:56px;}
+.hero-stat b{display:block;font-family:var(--font-display);font-size:26px;font-weight:800;}
+.hero-stat span{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;color:var(--dimmer);text-transform:uppercase;}
+.hero-visual{position:relative;height:560px;display:flex;align-items:center;justify-content:center;}
+.hero-kb-wrap{width:100%;position:relative;filter:drop-shadow(0 40px 70px rgba(0,0,0,.6));}
+.scroll-cue{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;
+  align-items:center;gap:10px;z-index:3;}
+.scroll-cue span{font-family:var(--font-mono);font-size:10px;letter-spacing:.3em;color:var(--dimmer);text-transform:uppercase;}
+.scroll-mouse{width:22px;height:34px;border:1.5px solid var(--line-strong);border-radius:12px;position:relative;}
+.scroll-mouse::after{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:3px;height:6px;
+  background:var(--orange);border-radius:2px;animation:scrolldown 1.6s ease-in-out infinite;}
+@keyframes scrolldown{0%{opacity:1;top:6px;}70%{opacity:0;top:18px;}100%{opacity:0;top:6px;}}
+
+/* particles canvas */
+#particles{position:absolute;inset:0;z-index:1;opacity:.55;}
+
+/* ============ PRODUCT PHOTOS (real stock images) ============ */
+.kb-photo{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(160deg,#1c1c24,#0d0d12);}
+.kb-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease;}
+.kb-photo::after{content:'';position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), 0 0 42px -10px var(--accent, var(--orange));pointer-events:none;}
+.kb-photo.img-fallback{display:flex;align-items:center;justify-content:center;color:var(--dimmer);}
+.kb-photo.img-fallback::before{content:'⌨';font-size:42px;opacity:.35;}
+.p-card:hover .kb-photo img{transform:scale(1.08);}
+
+/* ============ KEYBOARD SVG STYLING (fallback / legacy) ============ */
+.kb-svg .kb-case{transition:fill .4s ease;}
+.kb-svg .kb-glow{transition:stroke .4s ease, opacity .4s ease;}
+.kb-svg .key{fill:#1a1a22;stroke:#2a2a34;stroke-width:.6;}
+.kb-svg .key.accent{transition:fill .4s ease;}
+.kb-key-light{animation:keyflicker 3.2s ease-in-out infinite;}
+@keyframes keyflicker{0%,100%{opacity:.85;}50%{opacity:1;}}
+
+/* ============ PRODUCT CARDS ============ */
+.products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+.p-card{
+  background:linear-gradient(180deg, var(--surface), var(--bg-alt));
+  border:1px solid var(--line);border-radius:18px;padding:28px;position:relative;overflow:hidden;
+  transition:transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.p-card::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1px;
+  background:linear-gradient(140deg, var(--accent,var(--orange)), transparent 40%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .35s ease;}
+.p-card:hover{transform:translateY(-8px);box-shadow:0 24px 50px -18px rgba(0,0,0,.65);}
+.p-card:hover::before{opacity:1;}
+.p-card-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent,var(--orange));margin-bottom:14px;}
+.p-card-kb{height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;transition:transform .4s ease;}
+.p-card:hover .p-card-kb{transform:scale(1.05) translateY(-4px);}
+.p-card h3{font-size:23px;margin-bottom:6px;}
+.p-card-desc{color:var(--dim);font-size:14.5px;margin-bottom:18px;min-height:42px;}
+.p-card-specs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.spec-chip{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.04em;color:var(--dim);
+  border:1px solid var(--line);padding:5px 10px;border-radius:6px;}
+.p-card-price{display:flex;align-items:baseline;gap:6px;margin-bottom:20px;}
+.p-card-price b{font-family:var(--font-display);font-size:27px;}
+.p-card-price span{color:var(--dimmer);font-size:12px;}
+.p-card-actions{display:flex;gap:10px;}
+.p-card-actions .btn{flex:1;padding:13px 14px;}
+
+/* ============ SPECS BIG NUMBERS ============ */
+.specs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;}
+.spec-box{background:var(--bg-alt);padding:38px 20px;text-align:center;}
+.spec-num{font-family:var(--font-display);font-weight:900;font-size:clamp(30px,3.4vw,44px);
+  background:var(--grad-hero);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.spec-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin-top:8px;}
+
+/* ============ LAYERS — 3D EXPLODED DIAGRAM ============ */
+.layers-stage{
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+}
+.layers-visual{position:relative;height:520px;display:flex;align-items:center;justify-content:center;}
+.layer3d-scene{width:100%;height:100%;perspective:1300px;display:flex;align-items:center;justify-content:center;}
+.layer3d-stack{
+  position:relative;width:300px;height:120px;transform-style:preserve-3d;
+  animation:layerFloat 9s ease-in-out infinite;
+}
+@keyframes layerFloat{
+  0%,100%{ transform:rotateX(58deg) rotateZ(-8deg); }
+  50%{ transform:rotateX(58deg) rotateZ(2deg); }
+}
+.layer3d{
+  position:absolute;inset:0;cursor:pointer;
+  transition:transform .7s cubic-bezier(.7,0,.2,1), filter .3s ease;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.55));
+}
+.layer3d:hover{ filter:drop-shadow(0 3px 8px rgba(0,0,0,.55)) brightness(1.2); }
+.layer3d.active{ filter:drop-shadow(0 3px 8px rgba(0,0,0,.55)) drop-shadow(0 0 16px var(--accent, var(--orange))) brightness(1.15); }
+.layer3d svg{ display:block; width:100%; height:100%; }
+.layers-hint{ font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; color:var(--dimmer); text-transform:uppercase; text-align:center; margin-top:18px; }
+.layer-info{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px;min-height:280px;
+}
+.layer-info h4{font-size:24px;margin-bottom:6px;color:var(--orange-2);}
+.layer-info .layer-meta{display:flex;gap:18px;margin:16px 0;flex-wrap:wrap;}
+.layer-meta div{font-family:var(--font-mono);font-size:11px;color:var(--dim);}
+.layer-meta b{display:block;color:var(--white);font-size:16px;font-family:var(--font-body);}
+.explode-btn{margin-top:22px;}
+
+/* ============ CONFIGURATOR ============ */
+.config-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:start;}
+.config-preview{position:sticky;top:120px;background:radial-gradient(ellipse at 50% 30%, rgba(255,92,31,.1), transparent 60%), var(--surface);
+  border:1px solid var(--line);border-radius:20px;padding:44px;text-align:center;}
+.config-preview .kb-svg{margin:0 auto;max-width:460px;}
+.config-price{font-family:var(--font-display);font-weight:900;font-size:44px;margin-top:20px;}
+.config-price span{font-size:15px;color:var(--dim);font-family:var(--font-mono);display:block;margin-top:4px;}
+.config-group{margin-bottom:30px;}
+.config-group>label{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--orange-2);margin-bottom:14px;}
+.opt-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+.opt{
+  border:1px solid var(--line);border-radius:10px;padding:13px 14px;font-size:14px;text-align:left;
+  transition:border-color .2s ease, background .2s ease;position:relative;
+}
+.opt:hover{border-color:var(--line-strong);}
+.opt.selected{border-color:var(--orange);background:rgba(255,92,31,.09);}
+.opt small{display:block;color:var(--dim);font-family:var(--font-mono);font-size:11px;margin-top:3px;}
+.opt-check{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;border:1px solid var(--line-strong);}
+.opt.selected .opt-check{background:var(--orange);border-color:var(--orange);}
+
+/* ============ SUPPLY CHAIN ============ */
+.chain-track{display:flex;gap:12px;overflow-x:auto;padding-bottom:20px;margin-bottom:36px;scrollbar-width:thin;}
+.chain-step{
+  min-width:150px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 16px;
+  cursor:pointer;transition:border-color .25s ease, transform .25s ease, background .25s ease;flex-shrink:0;
+}
+.chain-step .num{font-family:var(--font-mono);color:var(--dimmer);font-size:11px;}
+.chain-step .name{font-family:var(--font-display);font-size:14px;margin-top:8px;line-height:1.2;}
+.chain-step:hover, .chain-step.active{border-color:var(--purple);transform:translateY(-4px);background:rgba(155,59,255,.08);}
+.chain-detail{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:34px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;}
+.chain-detail h4{font-size:24px;color:var(--purple);margin-bottom:10px;}
+.chain-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.chain-stat{background:var(--bg-alt);border:1px solid var(--line);border-radius:12px;padding:16px;}
+.chain-stat b{display:block;font-family:var(--font-display);font-size:22px;}
+.chain-stat span{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);text-transform:uppercase;}
+.chart-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;}
+.chart-box h5{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:16px;}
+
+/* ============ FINANCE ============ */
+.finance-layout{display:grid;grid-template-columns:.95fr 1.3fr;gap:34px;align-items:start;}
+.calc-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;position:sticky;top:120px;}
+.field{margin-bottom:20px;}
+.field label{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11.5px;
+  letter-spacing:.06em;color:var(--dim);text-transform:uppercase;margin-bottom:8px;}
+.field label b{color:var(--white);font-family:var(--font-mono);}
+input[type=range]{width:100%;accent-color:var(--orange);height:4px;}
+input[type=number]{
+  width:100%;background:var(--bg-alt);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--white);
+  font-family:var(--font-mono);font-size:14px;
+}
+.pay-toggle{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pay-toggle button{border:1px solid var(--line);border-radius:9px;padding:11px 6px;font-size:12.5px;font-family:var(--font-mono);text-align:center;}
+.pay-toggle button.active{border-color:var(--orange);background:rgba(255,92,31,.1);color:var(--orange-2);}
+.reset-link{font-family:var(--font-mono);font-size:11.5px;color:var(--dim);text-decoration:underline;margin-top:6px;display:inline-block;}
+
+.waterfall{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;margin-bottom:26px;}
+.wf-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px dashed var(--line);}
+.wf-row:last-child{border-bottom:none;padding-top:18px;}
+.wf-row .lbl{color:var(--dim);font-size:14.5px;display:flex;align-items:center;gap:8px;}
+.wf-row .dot{width:8px;height:8px;border-radius:50%;}
+.wf-row .val{font-family:var(--font-mono);font-weight:600;}
+.wf-row.total .lbl, .wf-row.total .val{font-family:var(--font-display);font-size:22px;color:var(--orange-2);}
+.wf-bar{height:8px;border-radius:4px;background:var(--bg-alt);margin-top:24px;overflow:hidden;display:flex;}
+.wf-bar div{height:100%;}
+
+.big-numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px;}
+.big-num-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;}
+.big-num-card .n{font-family:var(--font-display);font-weight:900;font-size:28px;}
+.big-num-card .l{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);text-transform:uppercase;margin-top:4px;}
+
+.charts-2col{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:26px;}
+.breakeven-wrap{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;}
+.be-track{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg, var(--red), var(--orange) 45%, #1fbf6b 55%, #1fbf6b);
+  margin:34px 0 14px;}
+.be-marker{position:absolute;top:-14px;width:2px;height:42px;background:var(--white);}
+.be-marker::after{content:attr(data-label);position:absolute;top:-24px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:11px;white-space:nowrap;color:var(--white);}
+.be-labels{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--dim);text-transform:uppercase;}
+
+/* ============ SIMULATOR ============ */
+.qty-pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px;}
+.qty-pill{border:1px solid var(--line);border-radius:30px;padding:11px 22px;font-family:var(--font-mono);font-size:13px;}
+.qty-pill.active{border-color:var(--blue);background:rgba(18,214,255,.1);color:var(--blue);}
+.sim-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:26px;}
+
+/* ============ MARKETING ============ */
+.cac-hero{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;margin-bottom:40px;}
+.cac-formula{font-family:var(--font-mono);font-size:15px;color:var(--dim);line-height:2;}
+.cac-formula b{color:var(--blue);}
+.cac-result{text-align:center;background:var(--bg-alt);border:1px solid var(--line);border-radius:16px;padding:28px;}
+.cac-result .n{font-family:var(--font-display);font-weight:900;font-size:46px;color:var(--blue);}
+.strategy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px;}
+.strategy-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;}
+.strategy-card .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--purple);text-transform:uppercase;}
+.strategy-card h4{font-size:18px;margin:8px 0 14px;}
+.strategy-card .mini-field{margin-bottom:10px;}
+.strategy-card .mini-field label{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);display:block;margin-bottom:5px;text-transform:uppercase;}
+.strategy-card .mini-field input{width:100%;background:var(--bg-alt);border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--white);font-family:var(--font-mono);font-size:13px;}
+.strategy-out{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:13px;}
+.strategy-out b{color:var(--orange-2);}
+
+/* ============ FAQ ============ */
+.faq-item{border-bottom:1px solid var(--line);}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;padding:24px 0;font-family:var(--font-display);font-size:17px;text-align:left;}
+.faq-icon{width:22px;height:22px;position:relative;flex-shrink:0;}
+.faq-icon::before,.faq-icon::after{content:'';position:absolute;background:var(--orange);top:50%;left:50%;transform:translate(-50%,-50%);}
+.faq-icon::before{width:14px;height:1.5px;}
+.faq-icon::after{width:1.5px;height:14px;transition:transform .3s ease;}
+.faq-item.open .faq-icon::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0;}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;color:var(--dim);font-size:15px;}
+.faq-a p{padding-bottom:22px;max-width:700px;}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.contact-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:32px;display:flex;flex-direction:column;gap:14px;}
+.contact-card .avatar{width:52px;height:52px;border-radius:50%;background:var(--grad-hero);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:800;font-size:18px;color:#08080b;}
+.contact-card h4{font-size:20px;}
+.contact-card .role{font-family:var(--font-mono);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding:64px 0 30px;}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:40px;margin-bottom:50px;}
+.footer-tag{color:var(--dim);font-size:15px;max-width:320px;margin-top:14px;}
+.footer-cols{display:flex;gap:70px;flex-wrap:wrap;}
+.footer-col h5{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-bottom:16px;}
+.footer-col a{display:block;color:var(--dim);font-size:14.5px;padding:6px 0;transition:color .2s;}
+.footer-col a:hover{color:var(--white);}
+.footer-bottom{display:flex;justify-content:space-between;color:var(--dimmer);font-size:13px;flex-wrap:wrap;gap:10px;font-family:var(--font-mono);}
+
+/* ============ CART DRAWER ============ */
+.cart-drawer{position:fixed;top:0;right:-100%;width:100%;max-width:420px;height:100vh;background:var(--bg-alt);
+  border-left:1px solid var(--line);z-index:800;transition:right .4s cubic-bezier(.7,0,.2,1);display:flex;flex-direction:column;}
+.cart-drawer.open{right:0;}
+.cart-head{padding:26px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+.cart-head h3{font-size:19px;}
+.cart-close{width:34px;height:34px;border:1px solid var(--line-strong);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.cart-items{flex:1;overflow-y:auto;padding:20px 28px;}
+.cart-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center;}
+.cart-item-kb{width:64px;height:44px;background:var(--surface);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.cart-item-info{flex:1;}
+.cart-item-info h5{font-size:15px;}
+.cart-item-info span{font-family:var(--font-mono);font-size:12px;color:var(--dim);}
+.qty-ctrl{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.qty-ctrl button{width:22px;height:22px;border:1px solid var(--line-strong);border-radius:5px;font-size:14px;}
+.qty-ctrl span{font-family:var(--font-mono);font-size:13px;min-width:16px;text-align:center;}
+.cart-item-remove{color:var(--red);font-size:12px;font-family:var(--font-mono);margin-top:6px;text-decoration:underline;}
+.cart-empty{text-align:center;color:var(--dim);padding:60px 20px;font-size:14.5px;}
+.cart-foot{padding:24px 28px;border-top:1px solid var(--line);}
+.cart-line{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:14px;color:var(--dim);margin-bottom:8px;}
+.cart-line.total{color:var(--white);font-size:19px;font-family:var(--font-display);margin:14px 0 20px;}
+.cart-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:790;opacity:0;visibility:hidden;transition:.35s;}
+.cart-backdrop.open{opacity:1;visibility:visible;}
+
+/* ============ MODAL ============ */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:900;
+  display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;visibility:hidden;transition:.3s;}
+.modal-backdrop.open{opacity:1;visibility:visible;}
+.modal{background:var(--surface);border:1px solid var(--line-strong);border-radius:22px;max-width:900px;width:100%;
+  max-height:88vh;overflow-y:auto;padding:44px;position:relative;transform:scale(.94);transition:transform .3s ease;}
+.modal-backdrop.open .modal{transform:scale(1);}
+.modal-close{position:absolute;top:24px;right:24px;width:38px;height:38px;border:1px solid var(--line-strong);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;z-index:2;}
+.modal-body{display:grid;grid-template-columns:1fr 1fr;gap:36px;}
+.modal-kb{background:radial-gradient(ellipse at 50% 40%, rgba(255,92,31,.12), transparent 65%);border-radius:16px;padding:30px;
+  display:flex;align-items:center;justify-content:center;}
+.modal-specs-table{width:100%;margin-top:20px;border-top:1px solid var(--line);}
+.modal-specs-table div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.modal-specs-table div span:first-child{color:var(--dim);font-family:var(--font-mono);font-size:12.5px;text-transform:uppercase;}
+
+/* ============ TOAST ============ */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(120%);background:var(--white);color:#08080b;
+  padding:15px 26px;border-radius:10px;font-family:var(--font-mono);font-size:13.5px;z-index:1000;transition:transform .4s cubic-bezier(.7,0,.2,1);
+  display:flex;align-items:center;gap:10px;font-weight:600;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast .dotok{width:8px;height:8px;border-radius:50%;background:#1fbf6b;}
+
+/* ============ BACK TO TOP ============ */
+#toTop{position:fixed;bottom:28px;right:28px;width:48px;height:48px;border-radius:50%;background:var(--surface);
+  border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;z-index:400;
+  opacity:0;visibility:hidden;transition:.3s;}
+#toTop.show{opacity:1;visibility:visible;}
+#toTop:hover{border-color:var(--orange);}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease, transform .8s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1080px){
+  .products-grid{grid-template-columns:repeat(2,1fr);}
+  .specs-grid{grid-template-columns:repeat(3,1fr);}
+  .layers-stage{grid-template-columns:1fr;gap:36px;}
+  .config-grid{grid-template-columns:1fr;}
+  .config-preview{position:static;}
+  .finance-layout{grid-template-columns:1fr;}
+  .calc-panel{position:static;}
+  .charts-2col{grid-template-columns:1fr;}
+  .sim-grid{grid-template-columns:1fr;}
+  .strategy-grid{grid-template-columns:repeat(2,1fr);}
+  .contact-grid{grid-template-columns:1fr;}
+  .modal-body{grid-template-columns:1fr;}
+  .chain-detail{grid-template-columns:1fr;}
+}
+@media(max-width:760px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .hero-grid{grid-template-columns:1fr;text-align:left;}
+  .hero-visual{height:340px;order:-1;}
+  .hero-stats{gap:26px;flex-wrap:wrap;}
+  .products-grid{grid-template-columns:1fr;}
+  .specs-grid{grid-template-columns:repeat(2,1fr);}
+  .section{padding:90px 0;}
+  .wrap{padding:0 20px;}
+  .big-numbers{grid-template-columns:repeat(2,1fr);}
+  .strategy-grid{grid-template-columns:1fr;}
+  .cac-hero{grid-template-columns:1fr;}
+  .footer-top{flex-direction:column;}
+  .footer-cols{gap:40px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-logo">VOLTCORE</div><div class="loader-bar"></div><div class="loader-tag">Carregando experiência</div></div>
+
+<canvas id="particles"></canvas>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav id="navbar">
+  <div class="wrap nav-inner">
+    <a href="#hero" class="logo"><span class="logo-mark"></span>VOLTCORE</a>
+    <ul class="nav-links">
+      <li><a href="#vitrine" data-scroll>Vitrine</a></li>
+      <li><a href="#vitrine" data-scroll>Loja</a></li>
+      <li><a href="#tecnologia" data-scroll>Tecnologia</a></li>
+      <li><a href="#camadas" data-scroll>Camadas</a></li>
+      <li><a href="#configurador" data-scroll>Configurador</a></li>
+      <li><a href="#supply-chain" data-scroll>Supply Chain</a></li>
+      <li><a href="#tributacao" data-scroll>Tributação</a></li>
+      <li><a href="#marketing" data-scroll>Marketing</a></li>
+      <li><a href="#contato" data-scroll>Contato</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="cart-btn" id="cartOpenBtn" aria-label="Abrir carrinho">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20 7H6"/><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#vitrine" class="mlink" data-scroll>Vitrine</a>
+  <a href="#vitrine" class="mlink" data-scroll>Loja</a>
+  <a href="#tecnologia" class="mlink" data-scroll>Tecnologia</a>
+  <a href="#camadas" class="mlink" data-scroll>Camadas</a>
+  <a href="#configurador" class="mlink" data-scroll>Configurador</a>
+  <a href="#supply-chain" class="mlink" data-scroll>Supply Chain</a>
+  <a href="#tributacao" class="mlink" data-scroll>Tributação</a>
+  <a href="#marketing" class="mlink" data-scroll>Marketing</a>
+  <a href="#contato" class="mlink" data-scroll>Contato</a>
+</div>
+
+<!-- ===================== CART DRAWER ===================== -->
+<div class="cart-backdrop" id="cartBackdrop"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head"><h3>Seu carrinho</h3><button class="cart-close" id="cartCloseBtn">✕</button></div>
+  <div class="cart-items" id="cartItemsEl"></div>
+  <div class="cart-foot">
+    <div class="cart-line"><span>Subtotal</span><span id="cartSubtotal">R$ 0,00</span></div>
+    <div class="cart-line"><span>Frete</span><span>Grátis</span></div>
+    <div class="cart-line total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div>
+    <button class="btn btn-primary btn-block" id="cartClearBtn">Limpar carrinho</button>
+  </div>
+</div>
+
+<!-- ===================== PRODUCT MODAL ===================== -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <button class="modal-close" id="modalCloseBtn">✕</button>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast"><span class="dotok"></span><span id="toastMsg">Adicionado ao carrinho</span></div>
+<button id="toTop" aria-label="Voltar ao topo">↑</button>
+
+<!-- ===================== HERO ===================== -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="glow-orb" style="width:520px;height:520px;background:var(--orange);top:-10%;left:-8%;"></div>
+  <div class="glow-orb" style="width:460px;height:460px;background:var(--purple);bottom:-10%;right:-6%;"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Teclados gamers premium</div>
+      <h1 class="hero-title">VOLT<span class="line2">CORE</span></h1>
+      <div class="hero-tagline">"Precisão em cada tecla."</div>
+      <p class="hero-desc">Teclados gamers projetados para transformar cada comando em performance. Engenharia de switches, chassis usinado e resposta em milissegundos — construídos para quem compete de verdade.</p>
+      <div class="hero-actions">
+        <a href="#vitrine" class="btn btn-primary">Explorar teclados</a>
+        <a href="#configurador" class="btn btn-outline">Configurar meu teclado</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>1ms</b><span>Latência</span></div>
+        <div class="hero-stat"><b>8.000Hz</b><span>Polling</span></div>
+        <div class="hero-stat"><b>5</b><span>Modelos</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-kb-wrap" id="heroKbWrap"></div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Role para explorar</span><div class="scroll-mouse"></div></div>
+</section>
+
+<!-- ===================== VITRINE ===================== -->
+<section class="section" id="vitrine">
+  <div class="wrap">
+    <div class="eyebrow reveal">Vitrine</div>
+    <h2 class="section-title reveal">Linha VoltCore.</h2>
+    <p class="section-sub reveal">Cinco teclados. Cinco personalidades. Um mesmo padrão de precisão — do 60% compacto ao full-size para produtividade e jogo.</p>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== TECNOLOGIA ===================== -->
+<section class="section" id="tecnologia" style="background:var(--bg-alt);">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Tecnologia</div>
+    <h2 class="section-title reveal">Engenharia que se sente<br>antes de se ver.</h2>
+    <p class="section-sub reveal">Cada especificação da VoltCore existe para reduzir a distância entre a sua intenção e o comando executado na tela.</p>
+    <div class="specs-grid reveal">
+      <div class="spec-box"><div class="spec-num">8.000Hz</div><div class="spec-label">Polling Rate</div></div>
+      <div class="spec-box"><div class="spec-num">1ms</div><div class="spec-label">Latência</div></div>
+      <div class="spec-box"><div class="spec-num">RGB</div><div class="spec-label">Per-key</div></div>
+      <div class="spec-box"><div class="spec-num">75%</div><div class="spec-label">Layout base</div></div>
+      <div class="spec-box"><div class="spec-num">2.4GHz</div><div class="spec-label">Wireless + USB-C</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CAMADAS ===================== -->
+<section class="section" id="camadas">
+  <div class="wrap">
+    <div class="eyebrow reveal">Anatomia</div>
+    <h2 class="section-title reveal">Por dentro da VoltCore.</h2>
+    <p class="section-sub reveal">Oito camadas trabalham juntas para transformar um toque em um comando exato. Clique em cada camada para entender sua função.</p>
+    <div class="layers-stage">
+      <div class="layers-visual reveal">
+        <div class="layer-stack" id="layerStack"></div>
+      </div>
+      <div class="layer-info reveal" id="layerInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONFIGURADOR ===================== -->
+<section class="section" id="configurador" style="background:var(--bg-alt);">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Configurador</div>
+    <h2 class="section-title reveal">Monte seu VoltCore.</h2>
+    <p class="section-sub reveal">Escolha modelo, layout, switches e acabamento. O preço é recalculado a cada decisão.</p>
+    <div class="config-grid">
+      <div class="config-preview reveal">
+        <div class="kb-svg" id="configPreview"></div>
+        <div class="config-price"><span id="configResultLabel">CONFIGURAÇÃO ATUAL</span>R$ <span id="configPrice">0</span></div>
+        <button class="btn btn-primary btn-block" style="margin-top:24px;" id="configAddBtn">Adicionar ao carrinho</button>
+      </div>
+      <div class="reveal" id="configOptions"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SUPPLY CHAIN ===================== -->
+<section class="section" id="supply-chain">
+  <div class="wrap">
+    <div class="eyebrow reveal">Supply Chain</div>
+    <h2 class="section-title reveal">Da ideia à sua mesa.</h2>
+    <p class="section-sub reveal">Doze etapas conectam matéria-prima a um teclado pronto para competir. Clique em cada etapa para ver custo, tempo e participação no total.</p>
+    <div class="chain-track reveal" id="chainTrack"></div>
+    <div class="chain-detail reveal" id="chainDetail"></div>
+    <div class="chart-box reveal" style="margin-top:26px;"><h5>Custo acumulado por etapa</h5><canvas id="chainChart" height="90"></canvas></div>
+  </div>
+</section>
+
+<!-- ===================== TRIBUTAÇÃO / VIABILIDADE ===================== -->
+<section class="section" id="tributacao" style="background:var(--bg-alt);">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Viabilidade & Tributação</div>
+    <h2 class="section-title reveal">Por trás do preço.</h2>
+    <p class="section-sub reveal">O preço de venda não é lucro. Impostos, taxas de pagamento e garantia definem quanto realmente sobra por teclado vendido.</p>
+
+    <div class="big-numbers reveal">
+      <div class="big-num-card"><div class="n" id="bnPrice">—</div><div class="l">Preço de venda</div></div>
+      <div class="big-num-card"><div class="n" id="bnCost">—</div><div class="l">Custo total</div></div>
+      <div class="big-num-card"><div class="n" id="bnProfit">—</div><div class="l">Lucro líquido</div></div>
+      <div class="big-num-card"><div class="n" id="bnMargin">—</div><div class="l">Margem líquida</div></div>
+    </div>
+
+    <div class="finance-layout">
+      <div class="calc-panel reveal">
+        <div class="field"><label>Preço de venda <b id="lblPrice">R$ 349</b></label><input type="range" id="rngPrice" min="150" max="900" step="1" value="349"></div>
+        <div class="field"><label>Custo de produção <b id="lblCost">R$ 187</b></label><input type="range" id="rngCost" min="60" max="500" step="1" value="187"></div>
+        <div class="field"><label>Impostos (%) <b id="lblTax">6%</b></label><input type="range" id="rngTax" min="0" max="20" step="0.5" value="6"></div>
+        <div class="field"><label>Marketing (%) <b id="lblMkt">5%</b></label><input type="range" id="rngMkt" min="0" max="20" step="0.5" value="5"></div>
+        <div class="field"><label>Transporte (%) <b id="lblTransp">3%</b></label><input type="range" id="rngTransp" min="0" max="15" step="0.5" value="3"></div>
+        <div class="field"><label>Garantia (%) <b id="lblWarranty">5%</b></label><input type="range" id="rngWarranty" min="0" max="15" step="0.5" value="5"></div>
+        <div class="field"><label>Armazenamento + suporte + devoluções (%) <b id="lblOther">3,5%</b></label><input type="range" id="rngOther" min="0" max="15" step="0.5" value="3.5"></div>
+        <div class="field">
+          <label>Forma de pagamento</label>
+          <div class="pay-toggle">
+            <button data-pay="pix" data-rate="1" class="active">PIX<br><small class="mono">1%</small></button>
+            <button data-pay="debito" data-rate="4">Débito<br><small class="mono">3–5%</small></button>
+            <button data-pay="credito" data-rate="10">Crédito<br><small class="mono">8–12%</small></button>
+          </div>
+        </div>
+        <button class="reset-link" id="resetCalcBtn">↺ Restaurar valores</button>
+      </div>
+
+      <div>
+        <div class="waterfall reveal">
+          <div class="wf-row"><span class="lbl"><span class="dot" style="background:#fff"></span>Preço de venda</span><span class="val" id="wfPrice">—</span></div>
+          <div class="wf-row"><span class="lbl"><span class="dot" style="background:var(--purple)"></span>− Custo de produção</span><span class="val" id="wfCost">—</span></div>
+          <div class="wf-row"><span class="lbl"><span class="dot" style="background:var(--red)"></span>− Impostos / NF</span><span class="val" id="wfTax">—</span></div>
+          <div class="wf-row"><span class="lbl"><span class="dot" style="background:var(--blue)"></span>− Taxa de pagamento</span><span class="val" id="wfPay">—</span></div>
+          <div class="wf-row"><span class="lbl"><span class="dot" style="background:var(--orange)"></span>− Garantia</span><span class="val" id="wfWarranty">—</span></div>
+          <div class="wf-row"><span class="lbl"><span class="dot" style="background:#7a7a86"></span>− Marketing, transporte, outros</span><span class="val" id="wfOther">—</span></div>
+          <div class="wf-row total"><span class="lbl">= Lucro líquido real</span><span class="val" id="wfProfit">—</span></div>
+          <div class="wf-bar" id="wfBar"></div>
+        </div>
+
+        <div class="charts-2col">
+          <div class="chart-box reveal"><h5>Distribuição do preço</h5><canvas id="chartDist" height="220"></canvas></div>
+          <div class="chart-box reveal"><h5>Comparação de formas de pagamento</h5><canvas id="chartPay" height="220"></canvas></div>
+        </div>
+
+        <div class="breakeven-wrap reveal">
+          <h5 style="font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;">Ponto de equilíbrio · investimento fixo de marketing R$ 5.000</h5>
+          <div class="be-track"><div class="be-marker" id="beMarker" data-label=""></div></div>
+          <div class="be-labels"><span>Prejuízo</span><span id="beUnitsLabel">— unidades para o equilíbrio</span><span>Lucro</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-grid" style="margin-top:70px;">
+      <div class="reveal">
+        <div class="eyebrow">Simulador</div>
+        <h3 style="font-family:var(--font-display);font-size:26px;margin-bottom:16px;">Simule o crescimento da VoltCore</h3>
+        <p style="color:var(--dim);margin-bottom:22px;font-size:15px;">Escolha quantos teclados serão vendidos e veja o impacto no faturamento, custos e lucro.</p>
+        <div class="qty-pills" id="qtyPills"></div>
+        <div class="big-numbers" style="grid-template-columns:1fr 1fr;">
+          <div class="big-num-card"><div class="n" id="simFat">—</div><div class="l">Faturamento</div></div>
+          <div class="big-num-card"><div class="n" id="simCustos">—</div><div class="l">Custos</div></div>
+          <div class="big-num-card"><div class="n" id="simLucro">—</div><div class="l">Lucro líquido</div></div>
+          <div class="big-num-card"><div class="n" id="simMargem">—</div><div class="l">Margem</div></div>
+        </div>
+      </div>
+      <div class="chart-box reveal"><h5>Crescimento por volume de vendas</h5><canvas id="chartGrowth" height="260"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MARKETING / CAC ===================== -->
+<section class="section" id="marketing">
+  <div class="wrap">
+    <div class="eyebrow reveal">Marketing & CAC</div>
+    <h2 class="section-title reveal">Custo de Aquisição de Cliente.</h2>
+    <p class="section-sub reveal">Cada estratégia de marketing tem um custo diferente por cliente conquistado. Ajuste os números e compare.</p>
+
+    <div class="cac-hero reveal">
+      <div class="cac-formula">CAC = <b>Investimento total em marketing</b> ÷ <b>Clientes conquistados</b><br><br>
+        <div class="field" style="max-width:280px;"><label>Investimento (R$)</label><input type="number" id="cacInvest" value="1000"></div>
+        <div class="field" style="max-width:280px;"><label>Clientes conquistados</label><input type="number" id="cacClients" value="40"></div>
+      </div>
+      <div class="cac-result"><div class="n" id="cacResult">R$ 0</div><div class="l" style="font-family:var(--font-mono);font-size:11px;color:var(--dim);text-transform:uppercase;margin-top:6px;">CAC por cliente</div></div>
+    </div>
+
+    <div class="strategy-grid" id="strategyGrid"></div>
+
+    <div class="chart-box reveal"><h5>Comparador de CAC entre estratégias</h5><canvas id="chartCac" height="220"></canvas></div>
+  </div>
+</section>
+
+<!-- ===================== SOBRE ===================== -->
+<section class="section tight" id="sobre" style="background:var(--bg-alt);">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Sobre</div>
+    <h2 class="section-title reveal" style="max-width:760px;">Feita por quem joga para vencer, não só para jogar.</h2>
+    <p class="section-sub reveal" style="max-width:760px;">A VoltCore nasceu de um princípio simples: um teclado gamer não é um acessório, é uma extensão do reflexo. Cada componente — do switch ao firmware — é escolhido para eliminar a distância entre a intenção e o comando na tela. Especializada exclusivamente em teclados, a VoltCore existe para um único propósito: precisão em cada tecla.</p>
+    <div class="specs-grid reveal" style="margin-top:10px;">
+      <div class="spec-box"><div class="spec-num">5</div><div class="spec-label">Modelos na linha</div></div>
+      <div class="spec-box"><div class="spec-num">12</div><div class="spec-label">Etapas de produção</div></div>
+      <div class="spec-box"><div class="spec-num">100%</div><div class="spec-label">Foco em teclados</div></div>
+      <div class="spec-box"><div class="spec-num">2026</div><div class="spec-label">Ano de lançamento</div></div>
+      <div class="spec-box"><div class="spec-num">24/7</div><div class="spec-label">Suporte via WhatsApp</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section class="section tight">
+  <div class="wrap" style="max-width:820px;">
+    <div class="eyebrow reveal">Dúvidas</div>
+    <h2 class="section-title reveal" style="font-size:36px;">Perguntas frequentes.</h2>
+    <div id="faqList"></div>
+  </div>
+</section>
+
+<!-- ===================== CONTATO ===================== -->
+<section class="section" id="contato" style="background:var(--bg-alt);">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Contato</div>
+    <h2 class="section-title reveal">Fale com a VoltCore.</h2>
+    <p class="section-sub reveal">Dúvidas sobre modelos, configuração ou parcerias — fale direto com o time do projeto.</p>
+    <div class="contact-grid">
+      <div class="contact-card reveal">
+        <div class="avatar">ML</div>
+        <h4>Maria Letícia</h4>
+        <div class="role">Co-fundadora VoltCore</div>
+        <p class="mono" style="color:var(--dim);font-size:14px;">(31) 98321-9543</p>
+        <a class="btn btn-primary" href="https://wa.me/5531983219543?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20VoltCore!" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      </div>
+      <div class="contact-card reveal">
+        <div class="avatar">C</div>
+        <h4>Clara</h4>
+        <div class="role">Co-fundadora VoltCore</div>
+        <p class="mono" style="color:var(--dim);font-size:14px;">(31) 99808-8913</p>
+        <a class="btn btn-primary" href="https://wa.me/5531998088913?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20VoltCore!" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a href="#hero" class="logo"><span class="logo-mark"></span>VOLTCORE</a>
+        <p class="footer-tag">"Precisão em cada tecla."<br>Maria Letícia & Clara</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col"><h5>Produto</h5><a href="#vitrine">Teclados</a><a href="#configurador">Configurador</a><a href="#camadas">Camadas</a></div>
+        <div class="footer-col"><h5>Negócio</h5><a href="#supply-chain">Supply Chain</a><a href="#tributacao">Tributação</a><a href="#marketing">Marketing</a></div>
+        <div class="footer-col"><h5>Empresa</h5><a href="#sobre">Sobre</a><a href="#contato">Contato</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 VoltCore. Todos os direitos reservados.</span><span>Projeto desenvolvido por Maria Letícia & Clara</span></div>
+  </div>
+</footer>
+
+<script>
+/* ======================================================================
+   DATA
+====================================================================== */
+const ACCENTS = { orange:'#ff5c1f', purple:'#9b3bff', blue:'#12d6ff', red:'#ff3059' };
+
+const PRODUCTS = [
+ {id:'vortex', name:'VoltCore Vortex', price:349, accent:ACCENTS.orange, layout:'75%', switch:'Linear Red', light:'RGB Per-key', conn:'USB-C', desc:'Compacto e agressivo. O equilíbrio ideal entre portabilidade e controle total.', img:'https://images.pexels.com/photos/6804466/pexels-photo-6804466.jpeg?auto=compress&cs=tinysrgb&w=900'},
+ {id:'titan', name:'VoltCore Titan', price:459, accent:ACCENTS.purple, layout:'TKL', switch:'Tátil Brown', light:'RGB+Sound Reactive', conn:'Wireless 2.4GHz', desc:'Chassi em alumínio CNC. Construído para sessões longas sem perder um milímetro de precisão.', img:'https://images.pexels.com/photos/2115257/pexels-photo-2115257.jpeg?auto=compress&cs=tinysrgb&w=900'},
+ {id:'apex', name:'VoltCore Apex', price:399, accent:ACCENTS.blue, layout:'65%', switch:'Óptico', light:'RGB Per-key', conn:'USB-C', desc:'Switches ópticos para o menor tempo de resposta da linha. Feito para competir.', img:'https://images.pexels.com/photos/32532386/pexels-photo-32532386.jpeg?auto=compress&cs=tinysrgb&w=900'},
+ {id:'nexus', name:'VoltCore Nexus', price:549, accent:ACCENTS.red, layout:'Full-size', switch:'Clicky Blue', light:'RGB+Sound Reactive', conn:'Wireless+BT', desc:'Full-size premium com case em alumínio e vidro. A referência de topo da VoltCore.', img:'https://images.pexels.com/photos/6399028/pexels-photo-6399028.jpeg?auto=compress&cs=tinysrgb&w=900'},
+ {id:'pulse', name:'VoltCore Pulse', price:299, accent:ACCENTS.orange, layout:'60%', switch:'Linear Red', light:'RGB Per-key', conn:'USB-C', desc:'Minimalista e ultraleve. Máxima mira, mínima distração sobre a mesa.', img:'https://images.pexels.com/photos/18311171/pexels-photo-18311171.jpeg?auto=compress&cs=tinysrgb&w=900'},
+];
+const HERO_IMAGE = 'https://images.pexels.com/photos/671629/pexels-photo-671629.jpeg?auto=compress&cs=tinysrgb&w=1600';
+
+const LAYERS = [
+ {name:'Case', type:'case', material:'Policarbonato / Alumínio CNC', cost:'R$ 42', fn:'Estrutura externa — protege os componentes e define a estética.'},
+ {name:'Foam', type:'foam', material:'Espuma acústica de alta densidade', cost:'R$ 8', fn:'Absorve ressonância e entrega um som mais grave e "premium".'},
+ {name:'PCB', type:'pcb', material:'Fibra de vidro FR4', cost:'R$ 35', fn:'Circuito que capta cada acionamento e envia ao firmware.'},
+ {name:'Estabilizadores', type:'stabilizers', material:'Aço + lubrificante próprio', cost:'R$ 9', fn:'Garantem toque uniforme em teclas maiores como espaço e enter.'},
+ {name:'Plate', type:'plate', material:'Alumínio anodizado', cost:'R$ 22', fn:'Estrutura que fixa os switches e define a rigidez do toque.'},
+ {name:'Switches', type:'switches', material:'Liga metálica + polímero', cost:'R$ 48', fn:'Convertem o toque físico em sinal elétrico com curso e força calibrados.'},
+ {name:'Iluminação RGB', type:'rgb', material:'LEDs SMD per-key', cost:'R$ 15', fn:'Sistema de iluminação individual, sincronizável e customizável.'},
+ {name:'Keycaps', type:'keycaps', material:'PBT Double-shot', cost:'R$ 35', fn:'Superfície de contato e legendas — resistente a desgaste e oleosidade.'},
+];
+const LAYER_COLORS = ['#7a7a86','#5c5c66','#ff5c1f','#ff8a3d','#9b3bff','#12d6ff','#ff3059','#f4f4f7'];
+
+/* Top-down SVG "slice" for each layer type, aligned to the same 14x5 key grid */
+function layerGridSVG(type, accent){
+  const w=300,h=118,margin=12,cols=14,rows=5;
+  const cw=(w-margin*2)/cols, ch=(h-margin*2)/rows;
+  let shapes='';
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      if(r===rows-1 && c>3 && c<=9) continue; // reserve spacebar span
+      const isSpacebar = (r===rows-1 && c===3);
+      const x = margin + c*cw, y = margin + r*ch;
+      const cwA = isSpacebar ? cw*6-2 : cw-2;
+      if(type==='case') continue;
+      if(type==='pcb') shapes += `<circle cx="${(x+cwA/2).toFixed(1)}" cy="${(y+ch/2).toFixed(1)}" r="1.3" fill="#3fae6f" opacity=".75"/>`;
+      else if(type==='foam') shapes += `<circle cx="${(x+cwA/2).toFixed(1)}" cy="${(y+ch/2).toFixed(1)}" r="1.6" fill="#000" opacity=".14"/>`;
+      else if(type==='plate') shapes += `<rect x="${(x+2).toFixed(1)}" y="${(y+2).toFixed(1)}" width="${(cwA-4).toFixed(1)}" height="${(ch-4).toFixed(1)}" rx="2" fill="#0d0d12"/>`;
+      else if(type==='switches') shapes += `<rect x="${(x+3).toFixed(1)}" y="${(y+3).toFixed(1)}" width="${(cwA-6).toFixed(1)}" height="${(ch-6).toFixed(1)}" rx="2" fill="#232330" stroke="#39394a" stroke-width=".6"/><line x1="${(x+cwA/2).toFixed(1)}" y1="${(y+3)}" x2="${(x+cwA/2).toFixed(1)}" y2="${(y+ch-3)}" stroke="${accent}" stroke-width="1" opacity=".55"/>`;
+      else if(type==='stabilizers'){ if(isSpacebar || r===rows-1) shapes += `<rect x="${(x+2).toFixed(1)}" y="${(y+ch/2-1.4).toFixed(1)}" width="${(cwA-4).toFixed(1)}" height="2.8" rx="1.4" fill="${accent}" opacity=".75"/>`; }
+      else if(type==='keycaps') shapes += `<rect x="${(x+1.5).toFixed(1)}" y="${(y+1.5).toFixed(1)}" width="${(cwA-3).toFixed(1)}" height="${(ch-3).toFixed(1)}" rx="3" fill="#181820" stroke="#2c2c38" stroke-width=".8"/>`;
+      else if(type==='rgb') shapes += `<circle cx="${(x+cwA/2).toFixed(1)}" cy="${(y+ch/2).toFixed(1)}" r="2" fill="${accent}"><animate attributeName="opacity" values=".4;1;.4" dur="2.6s" repeatCount="indefinite" begin="${((r*cols+c)*0.025).toFixed(2)}s"/></circle>`;
+    }
+  }
+  const base = type==='case'
+    ? `<rect x="3" y="3" width="${w-6}" height="${h-6}" rx="16" fill="#15151c" stroke="${accent}" stroke-width="1.6"/>`
+    : `<rect x="3" y="3" width="${w-6}" height="${h-6}" rx="16" fill="none" stroke="${accent}33" stroke-width="1"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${base}${shapes}</svg>`;
+}
+
+const CHAIN = [
+ {name:'Matéria-prima', desc:'Aquisição de metais, polímeros e componentes eletrônicos base.', cost:22, time:'2 dias'},
+ {name:'PCB', desc:'Fabricação da placa de circuito impresso FR4.', cost:35, time:'3 dias'},
+ {name:'Switches', desc:'Montagem dos switches mecânicos/ópticos.', cost:28, time:'2 dias'},
+ {name:'Keycaps', desc:'Injeção e tingimento das keycaps PBT.', cost:22, time:'2 dias'},
+ {name:'Plate', desc:'Corte a laser e anodização da plate de alumínio.', cost:12, time:'1 dia'},
+ {name:'Case', desc:'Usinagem CNC ou injeção do case externo.', cost:30, time:'2 dias'},
+ {name:'Estabilizadores', desc:'Montagem e lubrificação dos estabilizadores.', cost:6, time:'1 dia'},
+ {name:'Espuma', desc:'Corte e aplicação das camadas acústicas.', cost:4, time:'1 dia'},
+ {name:'Montagem', desc:'Montagem final de todas as camadas do teclado.', cost:15, time:'1 dia'},
+ {name:'Firmware', desc:'Gravação e calibração do firmware de fábrica.', cost:5, time:'0,5 dia'},
+ {name:'Testes & QC', desc:'Testes de acionamento, latência e controle de qualidade.', cost:10, time:'1 dia'},
+ {name:'Embalagem & Logística', desc:'Embalagem premium e envio ao centro de distribuição.', cost:20, time:'2 dias'},
+];
+
+const FAQ = [
+ {q:'A VoltCore vende outros periféricos além de teclados?', a:'Não. A VoltCore é uma marca especializada exclusivamente em teclados gamers premium — do design ao pós-venda.'},
+ {q:'Os teclados são compatíveis com PC e console?', a:'Sim, todos os modelos VoltCore funcionam via USB-C ou wireless 2.4GHz em PC, e os modelos com Bluetooth também conectam a consoles compatíveis.'},
+ {q:'Posso trocar switches depois da compra?', a:'Sim. Todos os modelos usam sockets hot-swap, permitindo trocar switches sem solda.'},
+ {q:'Qual a garantia dos teclados?', a:'Garantia de 12 meses contra defeitos de fabricação, contemplada no cálculo de viabilidade do produto.'},
+];
+
+const STRATEGIES = [
+ {id:'trafego', tag:'Tráfego Pago', name:'Anúncios em mídia paga', fields:[
+    {k:'daily', label:'Investimento diário (R$)', v:10},
+    {k:'days', label:'Dias de campanha', v:30},
+    {k:'clients', label:'Clientes conquistados', v:25}],
+    calc:(f)=>({invest:f.daily*f.days, clients:f.clients})},
+ {id:'influ', tag:'Influenciadores', name:'Parceria com criadores', fields:[
+    {k:'product', label:'Valor do produto enviado (R$)', v:349},
+    {k:'posts', label:'Custo dos posts (R$)', v:600},
+    {k:'clients', label:'Clientes conquistados', v:60}],
+    calc:(f)=>({invest:f.product+f.posts, clients:f.clients})},
+ {id:'cross', tag:'Cross-Marketing', name:'Parcerias cruzadas', fields:[
+    {k:'marginShare', label:'% da margem usada', v:15},
+    {k:'unitsInCampaign', label:'Unidades na campanha', v:40},
+    {k:'clients', label:'Clientes conquistados', v:35}],
+    calc:(f,ctx)=>({invest:(ctx.profit*f.marginShare/100)*f.unitsInCampaign/40*0+ (ctx.profit*f.marginShare/100)*f.unitsInCampaign, clients:f.clients})},
+ {id:'indic', tag:'Indicação Premiada', name:'Programa de indicação', fields:[
+    {k:'rewardPct', label:'% de recompensa', v:8},
+    {k:'indications', label:'Indicações no período', v:50},
+    {k:'clients', label:'Clientes conquistados', v:50}],
+    calc:(f,ctx)=>({invest:(ctx.price*f.rewardPct/100)*f.indications, clients:f.clients})},
+ {id:'presencial', tag:'Experiência Presencial', name:'Demonstração ao vivo', fields:[
+    {k:'unitsUsed', label:'Teclados usados na demo', v:3},
+    {k:'eventCost', label:'Custo do evento (R$)', v:400},
+    {k:'clients', label:'Clientes conquistados', v:20}],
+    calc:(f,ctx)=>({invest:(ctx.cost*f.unitsUsed)+f.eventCost, clients:f.clients})},
+];
+
+/* ======================================================================
+   KEYBOARD SVG GENERATOR
+====================================================================== */
+function kbSVG(accent, w=560, layout='75%'){
+  const rowsByLayout = {'60%':4,'65%':4,'75%':5,'TKL':5,'Full-size':6};
+  const rows = rowsByLayout[layout] || 5;
+  const cols = layout==='Full-size'?18:layout==='60%'?14:16;
+  let keys='';
+  const kw = (w-60)/cols, kh=30, gap=4;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      if(Math.random()<0.03) continue;
+      const x = 30 + c*kw + gap/2;
+      const y = 30 + r*(kh+gap);
+      const accentKey = Math.random()<0.05;
+      keys += `<rect x="${x.toFixed(1)}" y="${y}" width="${(kw-gap).toFixed(1)}" height="${kh}" rx="4" class="key${accentKey?' accent':''}" ${accentKey?`style="fill:${accent}22;stroke:${accent}"`:''}/>`;
+    }
+  }
+  const h = 30 + rows*(kh+gap) + 20;
+  return `<svg class="kb-svg" viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="caseGrad-${accent.replace('#','')}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1c1c24"/><stop offset="100%" stop-color="#0d0d12"/>
+      </linearGradient>
+      <filter id="glow-${accent.replace('#','')}"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <rect x="4" y="4" width="${w-8}" height="${h-8}" rx="18" fill="url(#caseGrad-${accent.replace('#','')})" class="kb-case" stroke="${accent}" stroke-width="1.4" opacity="0.98"/>
+    <rect x="4" y="4" width="${w-8}" height="${h-8}" rx="18" fill="none" stroke="${accent}" stroke-width="10" opacity="0.06" class="kb-glow" filter="url(#glow-${accent.replace('#','')})"/>
+    ${keys}
+    <rect x="16" y="${h-16}" width="${w-32}" height="3" rx="1.5" fill="${accent}" opacity="0.55" class="kb-key-light"/>
+  </svg>`;
+}
+
+/* ======================================================================
+   PHOTO TILE (real stock photos with graceful fallback)
+====================================================================== */
+function mediaTile(url, alt, accent, styleExtra=''){
+  return `<div class="kb-photo" style="--accent:${accent};${styleExtra}">
+    <img src="${url}" alt="${alt}" loading="lazy" onerror="this.parentElement.classList.add('img-fallback'); this.remove();">
+  </div>`;
+}
+
+/* ======================================================================
+   STATE
+====================================================================== */
+let cart = [];
+const config = { model:'vortex', layout:'75%', sw:'linear', keycaps:'abs', kase:'poly', light:'rgb', conn:'usbc', accessories:[] };
+
+const PRICES = {
+  model:{vortex:349,titan:459,apex:399,nexus:549,pulse:299},
+  layout:{'60%':-30,'65%':-15,'75%':0,'TKL':25,'Full-size':45},
+  sw:{linear:0,tactile:10,clicky:10,optical:35},
+  keycaps:{abs:0,pbt:20,pbtds:35},
+  kase:{poly:0,alum:60,alumglass:90},
+  light:{rgb:0,rgbsound:15,none:-20},
+  conn:{usbc:0,wireless:25,wirelessbt:40},
+  acc:{extraswitch:18,coiled:22},
+};
+const LABELS = {
+  layout:{'60%':'60%','65%':'65%','75%':'75%','TKL':'TKL','Full-size':'Full-size'},
+  sw:{linear:'Linear Red',tactile:'Tátil Brown',clicky:'Clicky Blue',optical:'Óptico'},
+  keycaps:{abs:'ABS Standard',pbt:'PBT Dyesub',pbtds:'PBT Double-shot'},
+  kase:{poly:'Policarbonato',alum:'Alumínio CNC',alumglass:'Alumínio + Vidro'},
+  light:{rgb:'RGB Per-key',rgbsound:'RGB Sound Reactive',none:'Sem iluminação'},
+  conn:{usbc:'USB-C com fio',wireless:'Wireless 2.4GHz',wirelessbt:'Wireless + Bluetooth'},
+};
+
+function fmt(n){ return 'R$ ' + n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmt0(n){ return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
+
+/* ======================================================================
+   LOADER
+====================================================================== */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hide'), 600);
+});
+
+/* ======================================================================
+   PARTICLES CANVAS
+====================================================================== */
+(function particles(){
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles=[];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = document.getElementById('hero').offsetHeight;
+  }
+  function init(){
+    resize();
+    particles = Array.from({length:60}, ()=>({
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      r:Math.random()*1.6+0.4, vy:Math.random()*0.3+0.08, vx:(Math.random()-0.5)*0.15,
+      c:[ '#ff5c1f','#9b3bff','#12d6ff' ][Math.floor(Math.random()*3)], o:Math.random()*0.5+0.2
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.y -= p.vy; p.x += p.vx;
+      if(p.y<0) p.y = canvas.height;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.c; ctx.globalAlpha = p.o; ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  init(); draw();
+  window.addEventListener('resize', resize);
+})();
+
+/* ======================================================================
+   NAV BEHAVIOR
+====================================================================== */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', ()=>{
+  navbar.classList.toggle('scrolled', window.scrollY>40);
+  document.getElementById('toTop').classList.toggle('show', window.scrollY>800);
+});
+const hamburger = document.getElementById('hamburgerBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+const menuBackdrop = document.getElementById('menuBackdrop');
+function toggleMenu(open){
+  hamburger.classList.toggle('open', open);
+  mobileMenu.classList.toggle('open', open);
+  menuBackdrop.classList.toggle('open', open);
+}
+hamburger.addEventListener('click', ()=>toggleMenu(!mobileMenu.classList.contains('open')));
+menuBackdrop.addEventListener('click', ()=>toggleMenu(false));
+
+// Navegação robusta: desktop, mobile, logo e links do rodapé.
+document.querySelectorAll('a[href^="#"]').forEach(link=>{
+  link.addEventListener('click', (event)=>{
+    const targetId = link.getAttribute('href');
+    if(!targetId || targetId === '#') return;
+    const target = document.querySelector(targetId);
+    if(!target) return;
+    event.preventDefault();
+    toggleMenu(false);
+    target.scrollIntoView({behavior:'smooth', block:'start'});
+    history.replaceState(null, '', targetId);
+  });
+});
+
+document.getElementById('toTop').addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ======================================================================
+   TOAST
+====================================================================== */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ======================================================================
+   CART
+====================================================================== */
+function cartAdd(item){
+  const existing = cart.find(c=>c.key===item.key);
+  if(existing){ existing.qty += 1; } else { cart.push({...item, qty:1}); }
+  renderCart(); showToast(item.name + ' adicionado ao carrinho');
+}
+function cartChangeQty(key, delta){
+  const it = cart.find(c=>c.key===key); if(!it) return;
+  it.qty += delta;
+  if(it.qty<=0) cart = cart.filter(c=>c.key!==key);
+  renderCart();
+}
+function cartRemove(key){ cart = cart.filter(c=>c.key!==key); renderCart(); }
+function renderCart(){
+  const wrap = document.getElementById('cartItemsEl');
+  const count = cart.reduce((a,c)=>a+c.qty,0);
+  document.getElementById('cartCount').textContent = count;
+  if(cart.length===0){
+    wrap.innerHTML = '<div class="cart-empty">Seu carrinho está vazio.<br>Explore a vitrine ou monte seu VoltCore no configurador.</div>';
+  } else {
+    wrap.innerHTML = cart.map(it=>`
+      <div class="cart-item">
+        <div class="cart-item-kb">${mediaTile(it.img||HERO_IMAGE, it.name, it.accent||'#ff5c1f', 'width:100%;height:100%;border-radius:8px;')}</div>
+        <div class="cart-item-info">
+          <h5>${it.name}</h5>
+          <span>${fmt(it.price)}</span>
+          <div class="qty-ctrl">
+            <button onclick="cartChangeQty('${it.key}',-1)">−</button>
+            <span>${it.qty}</span>
+            <button onclick="cartChangeQty('${it.key}',1)">+</button>
+          </div>
+          <div class="cart-item-remove" onclick="cartRemove('${it.key}')">Remover</div>
+        </div>
+      </div>`).join('');
+  }
+  const subtotal = cart.reduce((a,c)=>a+c.price*c.qty,0);
+  document.getElementById('cartSubtotal').textContent = fmt(subtotal);
+  document.getElementById('cartTotal').textContent = fmt(subtotal);
+}
+document.getElementById('cartOpenBtn').addEventListener('click', ()=>{
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartBackdrop').classList.add('open');
+});
+function closeCart(){
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('cartBackdrop').classList.remove('open');
+}
+document.getElementById('cartCloseBtn').addEventListener('click', closeCart);
+document.getElementById('cartBackdrop').addEventListener('click', closeCart);
+document.getElementById('cartClearBtn').addEventListener('click', ()=>{ cart=[]; renderCart(); showToast('Carrinho esvaziado'); });
+
+/* ======================================================================
+   PRODUCTS RENDER + MODAL
+====================================================================== */
+function renderProducts(){
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = PRODUCTS.map(p=>`
+    <div class="p-card reveal" style="--accent:${p.accent}">
+      <div class="p-card-tag">VoltCore</div>
+      <div class="p-card-kb">${mediaTile(p.img, 'Teclado gamer VoltCore ' + p.name, p.accent, 'width:100%;height:100%;')}</div>
+      <h3>${p.name}</h3>
+      <p class="p-card-desc">${p.desc}</p>
+      <div class="p-card-specs">
+        <span class="spec-chip">${p.layout}</span>
+        <span class="spec-chip">${p.switch}</span>
+        <span class="spec-chip">${p.conn}</span>
+      </div>
+      <div class="p-card-price"><b>${fmt0(p.price)}</b><span>à vista</span></div>
+      <div class="p-card-actions">
+        <button class="btn btn-outline" onclick="openProductModal('${p.id}')">Ver detalhes</button>
+        <button class="btn btn-primary" onclick="cartAdd({key:'${p.id}',name:'${p.name}',price:${p.price},accent:'${p.accent}',img:'${p.img}'})">Adicionar</button>
+      </div>
+    </div>`).join('');
+}
+function openProductModal(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-kb">${mediaTile(p.img, 'Teclado gamer VoltCore ' + p.name, p.accent, 'width:100%;height:360px;')}</div>
+    <div>
+      <div class="p-card-tag" style="color:${p.accent}">VoltCore</div>
+      <h2 style="font-size:32px;margin-bottom:10px;">${p.name}</h2>
+      <p style="color:var(--dim);margin-bottom:16px;">${p.desc}</p>
+      <div class="modal-specs-table">
+        <div><span>Layout</span><span>${p.layout}</span></div>
+        <div><span>Switch</span><span>${p.switch}</span></div>
+        <div><span>Iluminação</span><span>${p.light}</span></div>
+        <div><span>Conectividade</span><span>${p.conn}</span></div>
+        <div><span>Polling rate</span><span>8.000 Hz</span></div>
+        <div><span>Latência</span><span>1 ms</span></div>
+      </div>
+      <div class="p-card-price" style="margin-top:22px;"><b>${fmt0(p.price)}</b><span>à vista</span></div>
+      <button class="btn btn-primary btn-block" onclick="cartAdd({key:'${p.id}',name:'${p.name}',price:${p.price},accent:'${p.accent}',img:'${p.img}'}); closeModal();">Adicionar ao carrinho</button>
+    </div>`;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal(){ document.getElementById('modalBackdrop').classList.remove('open'); }
+document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+document.getElementById('modalBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='modalBackdrop') closeModal(); });
+
+/* ======================================================================
+   HERO KEYBOARD
+====================================================================== */
+document.getElementById('heroKbWrap').innerHTML = mediaTile(HERO_IMAGE, 'Teclado gamer VoltCore em destaque, com iluminação RGB', ACCENTS.orange, 'width:100%;height:480px;border-radius:26px;');
+
+/* ======================================================================
+   LAYERS SECTION
+====================================================================== */
+const LAYER_GAP_CLOSED = 15, LAYER_GAP_OPEN = 44;
+function layerZ(i){ return i * (exploded ? LAYER_GAP_OPEN : LAYER_GAP_CLOSED); }
+function renderLayers(){
+  const stack = document.getElementById('layerStack');
+  stack.className = 'layer3d-stack';
+  stack.innerHTML = LAYERS.map((l,i)=>`
+    <div class="layer3d" data-i="${i}" style="--accent:${LAYER_COLORS[i]}; transform:translateZ(${layerZ(i)}px);" onclick="selectLayer(${i})">
+      ${layerGridSVG(l.type, LAYER_COLORS[i])}
+    </div>`).join('');
+  selectLayer(LAYERS.length-1);
+}
+function selectLayer(i){
+  document.querySelectorAll('.layer3d').forEach(el=>el.classList.remove('active'));
+  document.querySelector(`.layer3d[data-i="${i}"]`).classList.add('active');
+  const l = LAYERS[i];
+  document.getElementById('layerInfo').innerHTML = `
+    <div class="eyebrow" style="margin-bottom:10px;">Camada ${String(i+1).padStart(2,'0')} / ${LAYERS.length}</div>
+    <h4>${l.name}</h4>
+    <p style="color:var(--dim);font-size:15px;">${l.fn}</p>
+    <div class="layer-meta">
+      <div>Material<b>${l.material}</b></div>
+      <div>Custo estimado<b>${l.cost}</b></div>
+    </div>
+    <button class="btn btn-outline explode-btn" id="explodeBtn">${exploded?'Encaixar camadas':'Explodir camadas'}</button>
+    <div class="layers-hint">Clique em qualquer camada do diagrama para explorar</div>`;
+  document.getElementById('explodeBtn').addEventListener('click', explodeLayers);
+}
+let exploded=false;
+function explodeLayers(){
+  exploded = !exploded;
+  document.querySelectorAll('.layer3d').forEach((el,i)=>{
+    el.style.transform = `translateZ(${layerZ(i)}px)`;
+  });
+  const btn = document.getElementById('explodeBtn');
+  if(btn) btn.textContent = exploded ? 'Encaixar camadas' : 'Explodir camadas';
+}
+
+/* ======================================================================
+   CONFIGURATOR
+====================================================================== */
+function optRow(groupKey, options, selectedVal, labelFn, priceFn){
+  return `<div class="opt-row">${options.map(o=>`
+    <button class="opt ${selectedVal===o?'selected':''}" onclick="setConfig('${groupKey}','${o}')">
+      <span class="opt-check"></span>${labelFn(o)}
+      <small>${priceFn(o)>=0?'+':''}${priceFn(o)!==0?fmt0(priceFn(o)):'incluso'}</small>
+    </button>`).join('')}</div>`;
+}
+function renderConfigOptions(){
+  const el = document.getElementById('configOptions');
+  el.innerHTML = `
+    <div class="config-group"><label>Modelo</label>
+      <div class="opt-row">${PRODUCTS.map(p=>`
+        <button class="opt ${config.model===p.id?'selected':''}" onclick="setConfig('model','${p.id}')">
+          <span class="opt-check"></span>${p.name.replace('VoltCore ','')}<small>${fmt0(p.price)}</small>
+        </button>`).join('')}</div>
+    </div>
+    <div class="config-group"><label>Layout</label>${optRow('layout',Object.keys(PRICES.layout),config.layout,v=>LABELS.layout[v],v=>PRICES.layout[v])}</div>
+    <div class="config-group"><label>Switch</label>${optRow('sw',Object.keys(PRICES.sw),config.sw,v=>LABELS.sw[v],v=>PRICES.sw[v])}</div>
+    <div class="config-group"><label>Keycaps</label>${optRow('keycaps',Object.keys(PRICES.keycaps),config.keycaps,v=>LABELS.keycaps[v],v=>PRICES.keycaps[v])}</div>
+    <div class="config-group"><label>Case</label>${optRow('kase',Object.keys(PRICES.kase),config.kase,v=>LABELS.kase[v],v=>PRICES.kase[v])}</div>
+    <div class="config-group"><label>Iluminação</label>${optRow('light',Object.keys(PRICES.light),config.light,v=>LABELS.light[v],v=>PRICES.light[v])}</div>
+    <div class="config-group"><label>Conexão</label>${optRow('conn',Object.keys(PRICES.conn),config.conn,v=>LABELS.conn[v],v=>PRICES.conn[v])}</div>
+    <div class="config-group"><label>Acessórios</label>
+      <div class="opt-row">
+        <button class="opt ${config.accessories.includes('extraswitch')?'selected':''}" onclick="toggleAcc('extraswitch')"><span class="opt-check"></span>Kit de switches extra<small>+${fmt0(PRICES.acc.extraswitch)}</small></button>
+        <button class="opt ${config.accessories.includes('coiled')?'selected':''}" onclick="toggleAcc('coiled')"><span class="opt-check"></span>Cabo coiled premium<small>+${fmt0(PRICES.acc.coiled)}</small></button>
+      </div>
+    </div>`;
+}
+function setConfig(key,val){ config[key]=val; renderConfigOptions(); updateConfigPreview(); }
+function toggleAcc(a){
+  if(config.accessories.includes(a)) config.accessories = config.accessories.filter(x=>x!==a);
+  else config.accessories.push(a);
+  renderConfigOptions(); updateConfigPreview();
+}
+function configTotal(){
+  let total = PRICES.model[config.model];
+  total += PRICES.layout[config.layout] + PRICES.sw[config.sw] + PRICES.keycaps[config.keycaps] + PRICES.kase[config.kase] + PRICES.light[config.light] + PRICES.conn[config.conn];
+  config.accessories.forEach(a=> total += PRICES.acc[a]);
+  return Math.max(total, 99);
+}
+function updateConfigPreview(){
+  const p = PRODUCTS.find(x=>x.id===config.model);
+  document.getElementById('configPreview').innerHTML = mediaTile(p.img, 'Prévia do teclado VoltCore ' + p.name, p.accent, 'width:100%;max-width:460px;height:300px;margin:0 auto;border-radius:18px;');
+  document.getElementById('configPrice').textContent = configTotal().toLocaleString('pt-BR');
+}
+document.getElementById('configAddBtn').addEventListener('click', ()=>{
+  const p = PRODUCTS.find(x=>x.id===config.model);
+  cartAdd({key:'custom-'+Date.now(), name:p.name+' (Custom)', price:configTotal(), accent:p.accent, img:p.img});
+});
+
+/* ======================================================================
+   SUPPLY CHAIN
+====================================================================== */
+let chainChart;
+function renderChain(){
+  const track = document.getElementById('chainTrack');
+  track.innerHTML = CHAIN.map((c,i)=>`
+    <div class="chain-step" data-i="${i}" onclick="selectChain(${i})">
+      <div class="num">${String(i+1).padStart(2,'0')}</div><div class="name">${c.name}</div>
+    </div>`).join('');
+  selectChain(0);
+  const totalCost = CHAIN.reduce((a,c)=>a+c.cost,0);
+  let acc=0; const cum = CHAIN.map(c=>{ acc+=c.cost; return acc; });
+  const ctx = document.getElementById('chainChart');
+  if(!window.Chart) return;
+  chainChart = new Chart(ctx, {
+    type:'line',
+    data:{ labels:CHAIN.map(c=>c.name), datasets:[{
+      label:'Custo acumulado (R$)', data:cum, borderColor:'#9b3bff', backgroundColor:'rgba(155,59,255,.15)',
+      fill:true, tension:.35, pointBackgroundColor:'#9b3bff', pointRadius:4
+    }]},
+    options: chartBaseOptions('Custo acumulado (R$)')
+  });
+}
+function selectChain(i){
+  document.querySelectorAll('.chain-step').forEach(el=>el.classList.remove('active'));
+  document.querySelector(`.chain-step[data-i="${i}"]`).classList.add('active');
+  const c = CHAIN[i];
+  const totalCost = CHAIN.reduce((a,x)=>a+x.cost,0);
+  const share = (c.cost/totalCost*100).toFixed(1);
+  document.getElementById('chainDetail').innerHTML = `
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px;">Etapa ${String(i+1).padStart(2,'0')} de ${CHAIN.length}</div>
+      <h4>${c.name}</h4>
+      <p style="color:var(--dim);font-size:15px;">${c.desc}</p>
+    </div>
+    <div class="chain-stats">
+      <div class="chain-stat"><b>${fmt0(c.cost)}</b><span>Custo da etapa</span></div>
+      <div class="chain-stat"><b>${c.time}</b><span>Tempo médio</span></div>
+      <div class="chain-stat"><b>${share}%</b><span>Do custo total</span></div>
+      <div class="chain-stat"><b>${fmt0(totalCost)}</b><span>Custo total de produção</span></div>
+    </div>`;
+}
+
+/* ======================================================================
+   CHART THEME HELPERS
+====================================================================== */
+function chartBaseOptions(yLabel){
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{
+      backgroundColor:'#131318', borderColor:'#2a2a34', borderWidth:1, titleFont:{family:'JetBrains Mono',size:11},
+      bodyFont:{family:'JetBrains Mono',size:12}, padding:12, cornerRadius:8
+    }},
+    scales:{
+      x:{ grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'#8d8d99', font:{family:'JetBrains Mono',size:10.5}} },
+      y:{ grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'#8d8d99', font:{family:'JetBrains Mono',size:10.5}} }
+    }
+  };
+}
+
+/* ======================================================================
+   FINANCE / TRIBUTAÇÃO
+====================================================================== */
+let payRate = 1, payMethod='pix';
+let chartDist, chartPay, chartGrowth, chartCac;
+
+function financeState(){
+  const price = +document.getElementById('rngPrice').value;
+  const cost = +document.getElementById('rngCost').value;
+  const tax = +document.getElementById('rngTax').value;
+  const mkt = +document.getElementById('rngMkt').value;
+  const transp = +document.getElementById('rngTransp').value;
+  const warranty = +document.getElementById('rngWarranty').value;
+  const other = +document.getElementById('rngOther').value;
+  const taxR = price*tax/100, payR = price*payRate/100, warR = price*warranty/100;
+  const otherR = price*(mkt+transp+other)/100;
+  const profit = price - cost - taxR - payR - warR - otherR;
+  const margin = (profit/price*100);
+  return {price,cost,tax,mkt,transp,warranty,other,taxR,payR,warR,otherR,profit,margin,payRate};
+}
+
+function updateFinance(){
+  const s = financeState();
+  document.getElementById('lblPrice').textContent = fmt0(s.price);
+  document.getElementById('lblCost').textContent = fmt0(s.cost);
+  document.getElementById('lblTax').textContent = s.tax+'%';
+  document.getElementById('lblMkt').textContent = s.mkt+'%';
+  document.getElementById('lblTransp').textContent = s.transp+'%';
+  document.getElementById('lblWarranty').textContent = s.warranty+'%';
+  document.getElementById('lblOther').textContent = s.other+'%';
+
+  document.getElementById('bnPrice').textContent = fmt0(s.price);
+  document.getElementById('bnCost').textContent = fmt0(s.cost + s.taxR + s.payR + s.warR + s.otherR);
+  document.getElementById('bnProfit').textContent = fmt0(s.profit);
+  document.getElementById('bnMargin').textContent = s.margin.toFixed(1)+'%';
+
+  document.getElementById('wfPrice').textContent = fmt0(s.price);
+  document.getElementById('wfCost').textContent = '− '+fmt0(s.cost);
+  document.getElementById('wfTax').textContent = '− '+fmt0(s.taxR);
+  document.getElementById('wfPay').textContent = '− '+fmt0(s.payR);
+  document.getElementById('wfWarranty').textContent = '− '+fmt0(s.warR);
+  document.getElementById('wfOther').textContent = '− '+fmt0(s.otherR);
+  document.getElementById('wfProfit').textContent = fmt0(s.profit);
+
+  const segs = [
+    {v:s.cost,c:'var(--purple)'},{v:s.taxR,c:'var(--red)'},{v:s.payR,c:'var(--blue)'},
+    {v:s.warR,c:'var(--orange)'},{v:s.otherR,c:'#7a7a86'},{v:Math.max(s.profit,0),c:'#1fbf6b'}
+  ];
+  document.getElementById('wfBar').innerHTML = segs.map(x=>`<div style="width:${Math.max(x.v/s.price*100,0)}%;background:${x.c}"></div>`).join('');
+
+  const distData = [s.cost, s.taxR, s.payR, s.warR, s.otherR, Math.max(s.profit,0)];
+  if(!window.Chart) return;
+  if(!chartDist){
+    chartDist = new Chart(document.getElementById('chartDist'), {
+      type:'doughnut',
+      data:{ labels:['Custo de produção','Impostos','Taxa de pagamento','Garantia','Marketing/outros','Lucro líquido'],
+        datasets:[{ data:distData, backgroundColor:['#9b3bff','#ff3059','#12d6ff','#ff5c1f','#7a7a86','#1fbf6b'], borderColor:'#08080b', borderWidth:3 }]},
+      options:{ responsive:true, maintainAspectRatio:false, cutout:'62%',
+        plugins:{ legend:{position:'bottom', labels:{color:'#8d8d99', font:{family:'JetBrains Mono',size:10.5}, boxWidth:10, padding:14}},
+        tooltip:{ backgroundColor:'#131318', borderColor:'#2a2a34', borderWidth:1, padding:12, cornerRadius:8,
+          callbacks:{ label:(ctx)=> ` ${ctx.label}: ${fmt0(ctx.raw)} (${(ctx.raw/s.price*100).toFixed(1)}%)` } } } }
+    });
+  } else { chartDist.data.datasets[0].data = distData; chartDist.update(); }
+
+  const methods = [{k:'pix',r:1},{k:'debito',r:4},{k:'credito',r:10}];
+  const payData = methods.map(m=> s.price - s.cost - s.taxR - s.warR - s.otherR - s.price*m.r/100);
+  if(!chartPay){
+    chartPay = new Chart(document.getElementById('chartPay'), {
+      type:'bar',
+      data:{ labels:['PIX (1%)','Débito (~4%)','Crédito (~10%)'], datasets:[{ label:'Lucro líquido', data:payData,
+        backgroundColor:['#12d6ff','#ff5c1f','#ff3059'], borderRadius:8 }]},
+      options: chartBaseOptions('Lucro (R$)')
+    });
+  } else { chartPay.data.datasets[0].data = payData; chartPay.update(); }
+
+  // breakeven
+  const fixedInvestment = 5000;
+  const variableCost = s.cost + s.taxR + s.warR + s.otherR;
+  const contribution = s.price - variableCost;
+  const beUnits = contribution>0 ? Math.ceil(fixedInvestment/contribution) : Infinity;
+  document.getElementById('beUnitsLabel').textContent = isFinite(beUnits) ? `${beUnits} unidades para o equilíbrio` : 'Margem insuficiente';
+  const pct = isFinite(beUnits) ? Math.min(Math.max((beUnits/300)*100,4),96) : 50;
+  const marker = document.getElementById('beMarker');
+  marker.style.left = pct+'%';
+  marker.setAttribute('data-label', isFinite(beUnits)?beUnits+' un.':'—');
+
+  updateSimulator(s);
+  updateCacContext(s);
+}
+
+document.querySelectorAll('.pay-toggle button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.pay-toggle button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    payRate = +btn.dataset.rate; payMethod = btn.dataset.pay;
+    updateFinance();
+  });
+});
+['rngPrice','rngCost','rngTax','rngMkt','rngTransp','rngWarranty','rngOther'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateFinance);
+});
+document.getElementById('resetCalcBtn').addEventListener('click', ()=>{
+  document.getElementById('rngPrice').value=349; document.getElementById('rngCost').value=187;
+  document.getElementById('rngTax').value=6; document.getElementById('rngMkt').value=5;
+  document.getElementById('rngTransp').value=3; document.getElementById('rngWarranty').value=5;
+  document.getElementById('rngOther').value=3.5;
+  document.querySelectorAll('.pay-toggle button').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.pay-toggle button[data-pay="pix"]').classList.add('active');
+  payRate=1; payMethod='pix';
+  updateFinance();
+});
+
+/* ======================================================================
+   SIMULADOR DE CRESCIMENTO
+====================================================================== */
+const QTYS = [10,50,100,500,1000,5000];
+let currentQty = 100;
+function renderQtyPills(){
+  document.getElementById('qtyPills').innerHTML = QTYS.map(q=>`
+    <button class="qty-pill ${q===currentQty?'active':''}" onclick="setQty(${q})">${q.toLocaleString('pt-BR')} un.</button>`).join('');
+}
+function setQty(q){ currentQty=q; renderQtyPills(); updateFinance(); }
+function updateSimulator(s){
+  const fat = s.price*currentQty;
+  const custoUnit = s.cost + s.taxR + s.payR + s.warR + s.otherR;
+  const custos = custoUnit*currentQty;
+  const lucro = fat-custos;
+  document.getElementById('simFat').textContent = fmt0(fat);
+  document.getElementById('simCustos').textContent = fmt0(custos);
+  document.getElementById('simLucro').textContent = fmt0(lucro);
+  document.getElementById('simMargem').textContent = (lucro/fat*100).toFixed(1)+'%';
+
+  const growthData = QTYS.map(q=>({fat:s.price*q, cus:custoUnit*q, luc:(s.price-custoUnit)*q}));
+  if(!window.Chart) return;
+  if(!chartGrowth){
+    chartGrowth = new Chart(document.getElementById('chartGrowth'), {
+      type:'bar',
+      data:{ labels:QTYS.map(q=>q.toLocaleString('pt-BR')+' un.'),
+        datasets:[
+          {label:'Faturamento', data:growthData.map(d=>d.fat), backgroundColor:'#12d6ff', borderRadius:6},
+          {label:'Custos', data:growthData.map(d=>d.cus), backgroundColor:'#ff3059', borderRadius:6},
+          {label:'Lucro', data:growthData.map(d=>d.luc), backgroundColor:'#1fbf6b', borderRadius:6},
+        ]},
+      options:{...chartBaseOptions(), plugins:{...chartBaseOptions().plugins, legend:{display:true, position:'bottom',
+        labels:{color:'#8d8d99', font:{family:'JetBrains Mono',size:10.5}, boxWidth:10}}}}
+    });
+  } else {
+    chartGrowth.data.datasets[0].data = growthData.map(d=>d.fat);
+    chartGrowth.data.datasets[1].data = growthData.map(d=>d.cus);
+    chartGrowth.data.datasets[2].data = growthData.map(d=>d.luc);
+    chartGrowth.update();
+  }
+}
+
+/* ======================================================================
+   MARKETING / CAC
+====================================================================== */
+let cacCtx = {price:349, cost:187, profit:100};
+function updateCacContext(s){ cacCtx = {price:s.price, cost:s.cost, profit:s.profit}; renderStrategies(); }
+
+function renderStrategies(){
+  const grid = document.getElementById('strategyGrid');
+  grid.innerHTML = STRATEGIES.map(st=>`
+    <div class="strategy-card">
+      <div class="tag">${st.tag}</div>
+      <h4>${st.name}</h4>
+      ${st.fields.map(f=>`
+        <div class="mini-field"><label>${f.label}</label>
+          <input type="number" data-strategy="${st.id}" data-field="${f.k}" value="${f.v}" oninput="onStrategyInput(this)">
+        </div>`).join('')}
+      <div class="strategy-out" id="out-${st.id}"></div>
+    </div>`).join('');
+  STRATEGIES.forEach(st=> computeStrategy(st.id));
+}
+function readStrategyFields(id){
+  const st = STRATEGIES.find(s=>s.id===id);
+  const f={};
+  st.fields.forEach(fl=>{
+    const el = document.querySelector(`input[data-strategy="${id}"][data-field="${fl.k}"]`);
+    f[fl.k] = el ? +el.value : fl.v;
+  });
+  return f;
+}
+function computeStrategy(id){
+  const st = STRATEGIES.find(s=>s.id===id);
+  const f = readStrategyFields(id);
+  const r = st.calc(f, cacCtx);
+  const cac = r.clients>0 ? r.invest/r.clients : 0;
+  document.getElementById('out-'+id).innerHTML = `<span>Investimento: <b>${fmt0(r.invest)}</b></span><span>CAC: <b>${fmt0(cac)}</b></span>`;
+  return {id:st.tag, cac, invest:r.invest, clients:r.clients};
+}
+function onStrategyInput(el){ computeStrategy(el.dataset.strategy); updateCacChart(); }
+
+function updateCacChart(){
+  const data = STRATEGIES.map(st=>computeStrategy(st.id));
+  if(!window.Chart) return;
+  if(!chartCac){
+    chartCac = new Chart(document.getElementById('chartCac'), {
+      type:'bar',
+      data:{ labels:data.map(d=>d.id), datasets:[{ label:'CAC (R$)', data:data.map(d=>d.cac),
+        backgroundColor:['#ff5c1f','#9b3bff','#12d6ff','#ff3059','#1fbf6b'], borderRadius:8 }]},
+      options:{...chartBaseOptions(), indexAxis:'y'}
+    });
+  } else { chartCac.data.datasets[0].data = data.map(d=>d.cac); chartCac.update(); }
+}
+
+document.getElementById('cacInvest').addEventListener('input', updateCacResult);
+document.getElementById('cacClients').addEventListener('input', updateCacResult);
+function updateCacResult(){
+  const inv = +document.getElementById('cacInvest').value;
+  const cli = +document.getElementById('cacClients').value;
+  document.getElementById('cacResult').textContent = cli>0 ? fmt0(inv/cli) : 'R$ 0';
+}
+
+/* ======================================================================
+   FAQ
+====================================================================== */
+function renderFaq(){
+  document.getElementById('faqList').innerHTML = FAQ.map((f,i)=>`
+    <div class="faq-item" id="faq-${i}">
+      <button class="faq-q" onclick="toggleFaq(${i})">${f.q}<span class="faq-icon"></span></button>
+      <div class="faq-a"><p>${f.a}</p></div>
+    </div>`).join('');
+}
+function toggleFaq(i){
+  const item = document.getElementById('faq-'+i);
+  const a = item.querySelector('.faq-a');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(el=>{ el.classList.remove('open'); el.querySelector('.faq-a').style.maxHeight=null; });
+  if(!isOpen){ item.classList.add('open'); a.style.maxHeight = a.scrollHeight+'px'; }
+}
+
+/* ======================================================================
+   REVEAL ON SCROLL
+====================================================================== */
+function initReveal(){
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12});
+  els.forEach(el=>io.observe(el));
+}
+
+/* ======================================================================
+   GSAP SCROLL EFFECTS
+====================================================================== */
+function initGsap(){
+  if(!window.gsap) return;
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.to('#heroKbWrap', {
+    y: 60, rotateX: 4, ease:'none',
+    scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:1 }
+  });
+  gsap.from('.hero-title', { opacity:0, y:40, duration:1, delay:.3, ease:'power3.out' });
+  gsap.from('.hero-desc, .hero-tagline, .hero-actions, .hero-stats', { opacity:0, y:24, duration:1, delay:.55, stagger:.08, ease:'power3.out' });
+}
+
+/* ======================================================================
+   INIT
+====================================================================== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  renderProducts();
+  renderLayers();
+  renderConfigOptions(); updateConfigPreview();
+  try{ renderChain(); }catch(err){ console.warn('Supply Chain:', err); }
+  try{ updateFinance(); }catch(err){ console.warn('Tributação:', err); }
+  renderQtyPills();
+  try{ renderStrategies(); updateCacChart(); }catch(err){ console.warn('Marketing:', err); }
+  updateCacResult();
+  renderFaq();
+  renderCart();
+  initReveal();
+  initGsap();
+});
+</script>
+</body>
+</html>
